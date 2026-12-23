@@ -525,7 +525,7 @@
       salesBody.innerHTML = ops.sales
         .map((s) => {
           const lots = (s.allocations || [])
-            .map((a) => `<span class="lot-pill">${a.quantity}×${a.unit_cost} ₽ (${fmtDate(a.receipt_date)})</span>`)
+            .map((a) => `<span class="lot-pill">${a.quantity}×${fmtMoney(a.unit_cost)} (${fmtDate(a.receipt_date)})</span>`)
             .join("");
           const revTag = s.revision > 1 ? ` <span class="badge badge-amber">rev ${s.revision}</span>` : "";
           return `
@@ -641,9 +641,9 @@
         <span class="eq-op">−</span>
         <div class="eq-box"><div class="eq-label">COGS периода</div><div class="eq-val">${fmtMoney(b.period_cogs_value)}</div></div>
         <span class="eq-op">=</span>
-        <div class="eq-box" style="border-color:${ok ? "#6ee7b7" : "#fca5a5"};background:${ok ? "#ecfdf5" : "#fef2f2"}">
+        <div class="eq-box" style="background:${ok ? "#e8f6ee" : "#ffebe8"}">
           <div class="eq-label">Исходящий ост.</div>
-          <div class="eq-val" style="color:${ok ? "#059669" : "#dc2626"}">${fmtMoney(b.closing_stock_value)}</div>
+          <div class="eq-val" style="color:${ok ? "#169c4d" : "#cc2929"}">${fmtMoney(b.closing_stock_value)}</div>
         </div>
       </div>
       <div>
@@ -668,7 +668,7 @@
             <td class="num">${l.sold_qty} шт.</td>
             <td class="num"><strong>${l.remaining_qty} шт.</strong></td>
             <td>
-              <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${pct === 100 ? "#94a3b8" : "#2563eb"}"></div></div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${pct === 100 ? "#b8bcc4" : "#0077ff"}"></div></div>
               <div class="progress-meta"><span>списано ${pct}%</span><span>${l.remaining_qty ? "в остатке" : "закрыта"}</span></div>
             </td>
             <td class="num"><strong>${fmtMoney(l.remaining_value)}</strong></td>
@@ -709,7 +709,7 @@
         <td>${escapeHtml(l.marketplace)}</td>
         <td class="num">${l.received_count}</td>
         <td class="num val-profit">${l.inserted_count}</td>
-        <td class="num" style="color:#d97706;font-weight:600">${l.updated_count}</td>
+        <td class="num" style="color:#e68a00;font-weight:500">${l.updated_count}</td>
         <td class="num">${l.skipped_count}</td>
         <td><span class="badge badge-green">OK</span></td>
       </tr>
@@ -783,7 +783,13 @@
     if (params.marketplace_id) qs.set("marketplace_id", params.marketplace_id);
     if (params.sale_id) qs.set("sale_id", params.sale_id);
 
-    const data = await api(`/api/drilldown?${qs.toString()}`);
+    let data;
+    try {
+      data = await api(`/api/drilldown?${qs.toString()}`);
+    } catch (err) {
+      toast(err.message, "error");
+      return;
+    }
     document.getElementById("drawer-title").textContent = data.title;
     document.getElementById("drawer-subtitle").textContent = data.subtitle;
 
@@ -817,7 +823,7 @@
               <div><span>Выручка (${s.quantity}×${s.unit_price})</span><strong>${fmtMoney(s.revenue)}</strong></div>
               <div><span>COGS FIFO</span><strong>−${fmtMoney(s.cogs)}</strong></div>
               <div><span>Расходы МП</span><strong>−${fmtMoney(s.total_expenses)}</strong></div>
-              <div><span>Прибыль (${fmtPct(s.margin_pct)})</span><strong style="color:${s.net_profit >= 0 ? "#059669" : "#dc2626"}">${fmtMoney(s.net_profit)}</strong></div>
+              <div><span>Прибыль (${fmtPct(s.margin_pct)})</span><strong style="color:${s.net_profit >= 0 ? "#169c4d" : "#cc2929"}">${fmtMoney(s.net_profit)}</strong></div>
             </div>
             <div style="font-size:12px;color:#475569">
               Расходы: комиссия <strong>${fmtMoney(s.commission_amount)}</strong> · логистика <strong>${fmtMoney(s.logistics_amount)}</strong> · реклама <strong>${fmtMoney(s.ads_amount)}</strong>
